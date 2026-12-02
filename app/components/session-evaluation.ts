@@ -91,13 +91,11 @@ export default class SessionEvaluation extends Component<Signature> {
     this.loadTask.perform();
   }
 
-  // Every validation run makes a new report: only the latest one is shown. A
-  // report has no relation to the session: its results have it as focus node.
   loadTask = task(async () => {
-    const { uri } = this.args.session;
-    if (!uri) return null;
+    const { id } = this.args.session;
+    if (!id) return null;
     const reports = await this.store.query('report', {
-      filter: { validationresults: { ':exact:focus-node': uri } },
+      filter: { session: { ':id:': id } },
       include: 'validationresults.source-shape',
       sort: '-created',
       page: { size: 1 },

@@ -151,6 +151,7 @@ Or in template files by using the `is-feature-enabled` helper:
 | GOVERNING_BODY_DISABLED_LIST | A comma-separated list of governing bodies that should be disabled |
 | MAINTENANCE_BANNER_ENABLED | Set to `true` to show a maintenance banner at the top of every page |
 | MAINTENANCE_BANNER_MESSAGE | Optional custom text for the maintenance banner. Falls back to a default message when not set |
+| VALIDATION_TOOL_URL | Base URL of the validation tool, linked from the validation issues on a session to validate a document directly. Defaults to `https://validatietool.lblod.info` |
 
 ### Maintenance banner
 

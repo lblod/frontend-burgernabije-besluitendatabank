@@ -40,6 +40,9 @@ module.exports = function (environment) {
       enabled: '{{MAINTENANCE_BANNER_ENABLED}}',
       message: '{{MAINTENANCE_BANNER_MESSAGE}}',
     },
+    validationTool: {
+      url: '{{VALIDATION_TOOL_URL}}',
+    },
   };
 
   if (environment === 'development') {

@@ -77,22 +77,20 @@ export default class ValidationReportsRoute extends Route<
   async model(
     params: ValidationReportsParams,
   ): Promise<ValidationReportsModel> {
-    const focusNodes = await this.focusNodeUris(params);
-    if (focusNodes && !focusNodes.length) {
-      return this.rowsWithMeta([], 0);
-    }
-
     const query: Record<string, unknown> = {
       sort: params.sort || '-created',
+      include:
+        'session.governing-body-abstract.administrative-unit,session.governing-body-abstract.classification',
       page: {
         size: Number(params.itemsPerPage) || 20,
         number: Number(params.page) || 0,
       },
     };
 
-    if (focusNodes) {
+    const governingBody = await this.governingBodyFilter(params);
+    if (governingBody) {
       query['filter'] = {
-        validationresults: { ':exact:focus-node': focusNodes.join(',') },
+        session: { 'governing-body-abstract': governingBody },
       };
     }
 
@@ -102,8 +100,8 @@ export default class ValidationReportsRoute extends Route<
     )) as AdapterPopulatedRecordArrayWithMeta<ReportModel>;
 
     const rows = await Promise.all(
-      reports.slice().map((report) => {
-        return this.toRow(report);
+      reports.slice().map(async (report) => {
+        return { report, session: (await report.session) ?? null };
       }),
     );
 
@@ -128,57 +126,6 @@ export default class ValidationReportsRoute extends Route<
     model.meta = { count };
 
     return model;
-  }
-
-  // A report has no relation to its session: the session is the focus node of
-  // its results.
-  private async toRow(report: ReportModel): Promise<ReportRow> {
-    const [result] = (
-      await this.store.query('validationresult', {
-        filter: { report: { ':id:': report.id } },
-        page: { size: 1 },
-      })
-    ).slice();
-
-    if (!result?.focusNode) {
-      return { report, session: null };
-    }
-
-    const [session] = (
-      await this.store.query('session', {
-        filter: { ':uri:': result.focusNode },
-        include:
-          'governing-body-abstract.administrative-unit,governing-body-abstract.classification',
-        page: { size: 1 },
-      })
-    ).slice();
-
-    return { report, session: session ?? null };
-  }
-
-  // Reports cannot be filtered on their session directly, so the matching
-  // sessions are resolved first and their URIs are used as focus nodes.
-  private async focusNodeUris(
-    params: ValidationReportsParams,
-  ): Promise<string[] | undefined> {
-    const governingBody = await this.governingBodyFilter(params);
-    if (!governingBody) {
-      return undefined;
-    }
-
-    const sessions = await this.store.query('session', {
-      filter: { 'governing-body-abstract': governingBody },
-      page: { size: 1000 },
-    });
-
-    const uris: string[] = [];
-    for (const session of sessions.slice()) {
-      if (session.uri) {
-        uris.push(session.uri);
-      }
-    }
-
-    return uris;
   }
 
   private async governingBodyFilter(
