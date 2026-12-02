@@ -37,6 +37,18 @@
         {{/each}}
       </AuTabs>
       <AuAlert @title={{this.activeTabLabel}} class="au-u-margin-top" />
+      {{#if this.validationToolLink}}
+        <div class="au-u-flex au-u-flex--end au-u-margin-top-small">
+          <AuLinkExternal
+            @icon="external-link"
+            href={{this.validationToolLink}}
+          >
+            Valideer
+            {{lower-case this.activeTabLabel}}
+            in de validatietool
+          </AuLinkExternal>
+        </div>
+      {{/if}}
     </:default>
   </Accordion>
 </section>
