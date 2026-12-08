@@ -4,6 +4,7 @@ import { getFormattedDate } from 'frontend-burgernabije-besluitendatabank/utils/
 import { getFormattedDateRange } from 'frontend-burgernabije-besluitendatabank/utils/get-formatted-date-range';
 import type AgendaItemModel from './agenda-item';
 import type GoverningBodyModel from './governing-body';
+import type ReportModel from './report';
 
 export default class SessionModel extends Model {
   @attr('string') declare uri?: string;
@@ -16,6 +17,9 @@ export default class SessionModel extends Model {
 
   @belongsTo('governing-body', { async: true, inverse: 'sessions' })
   declare governingBody: AsyncBelongsTo<GoverningBodyModel>;
+
+  @hasMany('report', { async: true, inverse: 'session' })
+  declare reports: AsyncHasMany<ReportModel>;
 
   /**
    * The abstract (undated) governing body, denormalised onto the session by the

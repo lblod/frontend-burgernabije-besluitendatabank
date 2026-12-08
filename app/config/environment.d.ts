@@ -29,6 +29,9 @@ declare const config: {
     enabled: string;
     message: string;
   };
+  validationTool: {
+    url: string;
+  };
 };
 
 export default config;
