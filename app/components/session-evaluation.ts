@@ -41,7 +41,9 @@ function worstSeverity(results: ValidationresultModel[]): string {
 
 async function toRows(report: ReportModel): Promise<EvaluationRow[]> {
   const rows = new Map<string | null, Map<string, ValidationresultModel[]>>();
-  for (const result of (await report.validationresults).slice()) {
+  const validationresults = await report.validationresults;
+
+  for (const result of validationresults.slice()) {
     const shape = await result.sourceShape;
     const name = shape?.name ?? 'other';
     const value = result.value ?? null;

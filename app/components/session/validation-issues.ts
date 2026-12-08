@@ -44,7 +44,9 @@ export default class SessionValidationIssues extends Component<Signature> {
   loadDocumentsTask = task(async () => {
     const documents = new Map<ValidationToolDocumentType, string>();
     const { id } = this.args.session;
-    if (!id) return documents;
+    if (!id) {
+      return documents;
+    }
 
     const [report] = (
       await this.store.query('report', {
@@ -54,13 +56,21 @@ export default class SessionValidationIssues extends Component<Signature> {
         page: { size: 1 },
       })
     ).slice();
-    if (!report) return documents;
 
-    for (const result of (await report.validationresults).slice()) {
+    if (!report) {
+      return documents;
+    }
+
+    const validationresults = await report.validationresults;
+    for (const result of validationresults.slice()) {
       const value = result.value;
-      if (typeof value !== 'string' || !value.startsWith('http')) continue;
+      if (typeof value !== 'string' || !value.startsWith('http')) {
+        continue;
+      }
       const type = documentTypeOfUri(value);
-      if (type && !documents.has(type)) documents.set(type, value);
+      if (type && !documents.has(type)) {
+        documents.set(type, value);
+      }
     }
     return documents;
   });
